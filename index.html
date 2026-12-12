@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patrick Island</title>
+<meta name="claude:search" content="Eine begehbare 3D-Insel im Meer, auf der tausende Hasen namens Patrick stehen, jeder mit dem Namen eines Followers oder Kommentierers. Man dreht und zoomt die Insel, sucht seinen Namen und fliegt zu seinem goldenen Patrick. Bunte Spielzeug-Optik mit Sandstrand, Palmen, Steg und grüner Röhre. Ähnlich einer Fan-Insel oder Namenswand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sand:light-dark(#f7e1ad,#1d2a3f);--ink:light-dark(#2b1d0e,#f3ecdf);--soft:light-dark(#6b5434,#b8c3d6);--orange:#ff7a1a;--gold:#ffc21a;--meer:#13a9bf;--card:light-dark(#fff8e8,#142034)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b6fa4;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+#welt{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 16px;background:var(--sand);box-shadow:0 2px 0 rgba(0,0,0,.08);z-index:5}
+h1{margin:0;font:700 clamp(26px,4.4vw,40px)/1.05 Fredoka,sans-serif;color:var(--orange)}
+#zahlen{font-weight:700;color:var(--soft);font-size:14px;flex:1 1 220px}
+#zahlen b{color:var(--ink);font-size:17px}
+#suche{position:relative;flex:1 1 260px;max-width:420px}
+#suche input{width:100%;height:46px;border-radius:23px;border:2px solid var(--orange);background:var(--card);color:var(--ink);font:700 16px Nunito,sans-serif;padding:0 18px}
+#suche input:focus{outline:3px solid var(--gold);outline-offset:1px}
+#vorschlag{position:absolute;top:50px;left:0;right:0;background:var(--card);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);overflow:hidden;display:none}
+#vorschlag button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:700 16px Nunito,sans-serif;padding:11px 18px;min-height:44px;cursor:pointer}
+#vorschlag button:hover,#vorschlag button:focus{background:var(--gold);color:#2b1d0e;outline:none}
+aside{position:fixed;left:16px;bottom:16px;width:min(340px,calc(100% - 32px));background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:4}
+aside summary{list-style:none;cursor:pointer;padding:14px 18px;font:700 19px Fredoka,sans-serif;color:var(--orange);min-height:44px}
+aside summary::-webkit-details-marker{display:none}
+aside summary::after{content:"▾";float:right;color:var(--soft)}
+aside details:not([open]) summary::after{content:"▸"}
+.inhalt{padding:0 18px 16px;font-size:15px}
+.inhalt p{margin:0 0 10px}
+.inhalt a{color:var(--orange);font-weight:800}
+#neu{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#neu button{border:0;border-radius:14px;background:var(--sand);color:var(--ink);font:700 14px Nunito,sans-serif;padding:7px 12px;min-height:36px;cursor:pointer}
+#neu button:hover{background:var(--gold);color:#2b1d0e}
+.klein{font-size:13px;color:var(--soft)}
+#karte{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(380px,calc(100% - 32px));background:var(--card);border-radius:22px;box-shadow:0 12px 34px rgba(0,0,0,.3);padding:16px 18px;z-index:6;display:none;text-align:center}
+#karte .name{font:700 26px/1.1 Fredoka,sans-serif;color:var(--orange);overflow-wrap:anywhere}
+#karte .nr{font-weight:800;margin:4px 0 2px}
+#karte .knopf{display:flex;gap:8px;justify-content:center;margin-top:10px}
+#karte button{border:0;border-radius:22px;font:800 15px Nunito,sans-serif;padding:0 18px;min-height:44px;cursor:pointer;background:var(--orange);color:#fff}
+#karte button.zu{background:var(--sand);color:var(--ink)}
+#toast{position:fixed;top:84px;left:50%;transform:translate(-50%,-20px);background:var(--gold);color:#2b1d0e;font:800 16px Nunito,sans-serif;padding:10px 18px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:.4s;z-index:7;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+#leer{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:var(--card);color:var(--ink);border-radius:22px;padding:16px 22px;font:700 22px/1.2 Fredoka,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:4;width:min(380px,calc(100% - 32px));display:none;pointer-events:none}
+#leer small{display:block;font:700 15px/1.4 Nunito,sans-serif;color:var(--soft);margin-top:6px}
+#toast.an{opacity:1;transform:translate(-50%,0)}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.lb{position:absolute;left:0;top:0;padding:2px 9px;border-radius:10px;background:rgba(255,255,255,.88);color:#2b1d0e;font:800 13px Nunito,sans-serif;white-space:nowrap;transform:translate(-50%,-100%);will-change:transform;display:none}
+.lb.gold{background:var(--gold);font-size:16px;padding:4px 12px;box-shadow:0 0 0 3px #fff}
+#laden{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:#13a9bf;color:#fff;font:700 22px Fredoka,sans-serif;text-align:center;transition:opacity .6s}
+#laden small{display:block;font:700 15px Nunito,sans-serif;opacity:.85;margin-top:6px}
+@media(max-width:700px){header{padding:8px 12px;gap:6px 12px}#zahlen{order:3;flex-basis:100%;font-size:13px}#zahlen b{font-size:15px}aside{left:8px;bottom:8px;width:calc(100% - 16px)}#karte{bottom:76px}}
+@media(prefers-reduced-motion:reduce){#laden{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="welt" aria-label="3D-Ansicht von Patrick Island"></canvas>
+<div id="labels"></div>
+<header>
+  <h1>Patrick Island</h1>
+  <div id="suche"><input id="such" type="search" placeholder="Gib deinen Namen ein: @name" autocomplete="off" aria-label="Namen suchen"><div id="vorschlag" role="listbox"></div></div>
+  <div id="zahlen">Insel wird geladen…</div>
+</header>
+<aside><details id="infobox" open><summary>So kommst du auf die Insel</summary>
+  <div class="inhalt">
+    <p>Die Insel hat neu angefangen und war am Start ganz leer. Jede neue Interaktion ist ein Patrick: <b>Folge <a href="https://www.tiktok.com/@blockwerkmc" target="_blank" rel="noopener">@blockwerkmc</a></b> auf TikTok oder <b>schreib einen Kommentar</b> unter ein Video. Dann landet ein Patrick mit deinem Namen auf der Insel. Jedes Like wird ein kleiner Like-Patrick am Strand.</p>
+    <p class="klein">Neue Patricks landen nach ein bis zwei Minuten von selbst und fliegen durch die grüne Röhre. Lass die Seite einfach offen.</p>
+    <b>Neu auf der Insel</b>
+    <div id="neu"></div>
+  </div></details></aside>
+<div id="karte" role="dialog" aria-live="polite">
+  <div class="name" id="k_name"></div>
+  <div class="nr" id="k_nr"></div>
+  <div class="klein" id="k_info"></div>
+  <div class="knopf"><button id="k_link">Link kopieren</button><button class="zu" id="k_zu">Schließen</button></div>
+</div>
+<div id="toast" role="status"></div>
+<div id="leer">Die Insel ist noch leer.<small>Folge @blockwerkmc oder kommentiere ein Video, dann landet dein Patrick als Erster hier.</small></div>
+<div id="laden">Die Patricks schwimmen an…<small id="laden_pz">0 %</small></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+{
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("de-DE");
+const handy = matchMedia("(max-width: 700px)").matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
+const nacht = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+
+// ---------- Renderer, Szene, Kamera ----------
+const cv = $("welt");
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio, handy ? 1.5 : 2));
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const S = new THREE.Scene();
+const C = new THREE.PerspectiveCamera(45, 1, .3, 900);
+const ctl = new OrbitControls(C, cv);
+ctl.enableDamping = true; ctl.dampingFactor = .07; ctl.maxPolarAngle = 1.45; ctl.minDistance = 3; ctl.maxDistance = 190; ctl.autoRotate = true; ctl.autoRotateSpeed = .35;
+ctl.addEventListener("start", () => { ctl.autoRotate = false; });
+const U = { uT: { value: 0 } };
+
+// Himmel
+const himmelMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { oben: { value: new THREE.Color() }, unten: { value: new THREE.Color() } },
+  vertexShader: "varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
+  fragmentShader: "uniform vec3 oben; uniform vec3 unten; varying vec3 vp; void main(){ float t = clamp(vp.y*1.6+.08,0.,1.); gl_FragColor = vec4(mix(unten, oben, pow(t,.8)),1.); }" });
+S.add(new THREE.Mesh(new THREE.SphereGeometry(700, 32, 16), himmelMat));
+const hemi = new THREE.HemisphereLight(0xcdeeff, 0xd8b56d, .9); S.add(hemi);
+const sonne = new THREE.DirectionalLight(0xffffff, 2.6); sonne.castShadow = true; S.add(sonne, sonne.target);
+sonne.shadow.mapSize.set(handy ? 1024 : 2048, handy ? 1024 : 2048); sonne.shadow.bias = -.0004;
+
+let daten, N = 0, RG = 20, RB = 26;
+const hoehe = r => r <= RG ? .6 + .9 * (1 - (r / RG) ** 2) : r <= RB ? .6 - .55 * (r - RG) / (RB - RG) : .05 - Math.min(1, (r - RB) / 4) * 3.05;
+
+// ---------- Laden mit Fortschritt ----------
+const geladen = {}, gesamt = {};
+const pz = () => { const a = Object.values(geladen).reduce((s, v) => s + v, 0), b = Object.values(gesamt).reduce((s, v) => s + v, 0); $("laden_pz").textContent = b ? Math.min(99, Math.round(a / b * 100)) + " %" : (a / 1e6).toFixed(1) + " MB"; };
+const lade = new GLTFLoader();
+const glb = url => new Promise((ok, f) => lade.load(url, g => ok(g.scene), e => { geladen[url] = e.loaded; if (e.total) gesamt[url] = e.total; pz(); }, f));
+
+Promise.all([fetch("daten.json").then(r => r.json()), glb("patrick-lod.json"), glb("patrick-mini.json"), glb("patrick-gold.json"), glb("palme-leicht.json")])
+  .then(([d, lod, mini, gold, palme]) => { daten = d; bauen(lod, mini, gold, palme); $("laden").style.opacity = 0; setTimeout(() => $("laden").remove(), 700); })
+  .catch(e => { $("laden").firstChild.textContent = "Die Insel konnte nicht geladen werden."; console.error(e); });
+
+// Teile eines glb für Instancing: [geometrie, material] mit eingebackener Lage
+function teile(szene) {
+  szene.updateMatrixWorld(true); const out = [];
+  szene.traverse(o => { if (o.isMesh) { const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); out.push([g, o.material]); } });
+  const box = new THREE.Box3(); out.forEach(([g]) => { g.computeBoundingBox(); box.union(g.boundingBox); });
+  out.forEach(([g]) => g.translate(0, -box.min.y, 0));   // Füße auf y = 0
+  return { out, h: box.max.y - box.min.y };
+}
+function huepfen(m) {
+  m = m.clone();
+  m.onBeforeCompile = sh => { sh.uniforms.uT = U.uT;
+    sh.vertexShader = "attribute float aPh;\nuniform float uT;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nfloat hp = max(0., sin(uT*4.2 + aPh*6.2832));\ntransformed.y += hp*hp*.35*step(.7, fract(aPh*7.13));"); };
+  m.customProgramCacheKey = () => "huepf"; return m;
+}
+function satz(tl, anzahl, schatten) {   // mehrere InstancedMeshes (eins je Material), gemeinsame Matrizen
+  const ph = new THREE.InstancedBufferAttribute(new Float32Array(anzahl), 1);
+  const ms = tl.out.map(([g, m]) => { const gg = g.clone(); gg.setAttribute("aPh", ph); const im = new THREE.InstancedMesh(gg, huepfen(m), anzahl); im.castShadow = schatten; im.receiveShadow = false; im.frustumCulled = false; im.count = 0; S.add(im); return im; });
+  return { ms, ph, setze(mats, phs, k) { for (const im of ms) { im.instanceMatrix.array.set(mats.subarray(0, k * 16)); im.count = k; im.instanceMatrix.needsUpdate = true; } ph.array.set(phs.subarray(0, k)); ph.needsUpdate = true; } };
+}
+
+let bereit = false, zeigeLikes = () => {}, strahl, CAP = 0, platz, pos, mat16, phase, nah, fern, goldObj, ringObj, wahl = -1, versteckt, roehre;
+const NAH = handy ? 220 : 420;
+
+function bauen(lod, mini, gold, palme) {
+  N = daten.namen.length;
+  const LCAP = handy ? 800 : 1500;   // so viele Like-Patricks passen an den Strand
+  RG = .59 * Math.sqrt(N + 150) + 2.2;   // immer Platz für 150 weitere, die live landen
+  RB = RG + 6 + Math.min(6, N / 400);
+  zahlenZeigen();
+
+  // Insel als Drehkörper mit Farben nach Abstand
+  const pts = []; for (let i = 0; i <= 60; i++) { const r = (RB + 4) * i / 60; pts.push(new THREE.Vector2(Math.max(r, .001), hoehe(r))); }
+  pts.push(new THREE.Vector2(RB + 4.01, -6)); pts.reverse();   // von außen unten nach innen oben: Flächen zeigen nach oben
+  const ig = new THREE.LatheGeometry(pts, 128); const col = [], p = ig.attributes.position, c = new THREE.Color();
+  const gruen = new THREE.Color("#5cc04a"), gruen2 = new THREE.Color("#3fa83b"), sand = new THREE.Color("#f3d38c"), nass = new THREE.Color("#cfa863"), fels = new THREE.Color("#9c8467");
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i), r = Math.hypot(x, z);
+    if (r < RG - .3) c.copy(gruen).lerp(gruen2, .5 + .5 * Math.sin(x * .7) * Math.cos(z * .6)); else if (r < RG + .4) c.copy(gruen).lerp(sand, (r - RG + .3) / .7); else if (y > .12) c.copy(sand); else if (y > -1) c.copy(nass); else c.copy(fels);
+    col.push(c.r, c.g, c.b); }
+  ig.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); ig.computeVertexNormals();
+  const insel = new THREE.Mesh(ig, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); insel.receiveShadow = true; S.add(insel);
+
+  // Meer mit Wellen, flachem Türkis an der Küste und Schaumrand
+  const meerMat = new THREE.ShaderMaterial({ uniforms: { uT: U.uT, rb: { value: RB }, flach: { value: new THREE.Color("#5fe3dc") }, mitte: { value: new THREE.Color("#18b3c7") }, tief: { value: new THREE.Color("#0b6aa1") }, nacht: { value: 0 } },
+    vertexShader: "uniform float uT; varying vec3 wp; void main(){ vec3 p = position; float d = length(p.xy); p.z += .07*sin(d*.9 - uT*1.6) + .04*sin(p.x*.5+uT); vec4 w = modelMatrix*vec4(p,1.); wp = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }",
+    fragmentShader: "uniform float uT; uniform float rb; uniform vec3 flach; uniform vec3 mitte; uniform vec3 tief; uniform float nacht; varying vec3 wp; void main(){ float d = length(wp.xz); vec3 c = mix(flach, mitte, smoothstep(rb-.5, rb+7., d)); c = mix(c, tief, smoothstep(rb+7., rb+60., d)); float f = smoothstep(rb+1.6, rb-.1, d) * (.55+.45*sin(d*5.-uT*2.4)); f += .25*smoothstep(.93,1.,sin(d*2.2-uT*1.3))*smoothstep(rb+14.,rb+2.,d); c = mix(c, vec3(1.), clamp(f,0.,1.)*.85); c *= mix(1., .32, nacht); gl_FragColor = vec4(c,1.);\n#include <colorspace_fragment>\n}" });
+  const meer = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400, 220, 220), meerMat); meer.rotation.x = -Math.PI / 2; meer.position.y = .02; S.add(meer); S.userData.meer = meerMat;
+
+  // Palmen am Rand, Steg nach Süden, grüne Röhre, Schild im Norden
+  const rnd = mulberry(7);
+  const nP = Math.round(7 + RG * .4);
+  for (let i = 0; i < nP; i++) { const a = (i + rnd() * .5) / nP * Math.PI * 2; if (Math.abs(((a + Math.PI) % (Math.PI * 2)) - Math.PI) < .25) continue;
+    const r = RG + rnd() * 2.2 - .6, pm = palme.clone(); pm.position.set(Math.sin(a) * r, hoehe(r) - .05, Math.cos(a) * r); pm.rotation.y = rnd() * 6.28; pm.scale.setScalar((1.5 + rnd() * .7) * Math.min(1, RG / 26));
+    pm.traverse(o => { if (o.isMesh) { o.castShadow = true; } }); S.add(pm); }
+  const holz = new THREE.MeshStandardMaterial({ color: "#a06a3a", roughness: .85 }), holz2 = new THREE.MeshStandardMaterial({ color: "#7a4f2a", roughness: .9 });
+  for (let k = 0; k < 14; k++) { const z = RB - 2 + k * 1.05; const b = new THREE.Mesh(new THREE.BoxGeometry(2.2, .14, .95), holz); b.position.set(3.5, Math.max(.32, hoehe(z) + .1), z); b.castShadow = b.receiveShadow = true; S.add(b);
+    if (k % 3 === 0) for (const x of [-1, 1]) { const pf = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 2.2, 8), holz2); pf.position.set(3.5 + x * 1.05, -.6, z); S.add(pf); } }
+  roehre = new THREE.Group(); const gr = new THREE.MeshStandardMaterial({ color: "#2fbf3a", roughness: .4 });
+  const rr = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 4, 28), gr); rr.position.y = 1.4; const rk = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, .9, 28), gr); rk.position.y = 3.6;
+  const loch = new THREE.Mesh(new THREE.CircleGeometry(1.1, 28), new THREE.MeshBasicMaterial({ color: "#0d3010" })); loch.rotation.x = -Math.PI / 2; loch.position.y = 4.06;
+  roehre.add(rr, rk, loch); roehre.traverse(o => { if (o.isMesh) o.castShadow = true; }); roehre.position.set(-4.5, 0, RB + 2.5); S.add(roehre);
+  const schild = new THREE.Group(), sz = -(RG + 2.6), sy = hoehe(RG + 2.6);
+  for (const x of [-3.4, 3.4]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(.18, .2, 4.4, 10), holz2); st.position.set(x, 2.2, 0); st.castShadow = true; schild.add(st); }
+  const tafel = new THREE.Mesh(new THREE.BoxGeometry(8, 2.1, .3), [holz, holz, holz, holz, new THREE.MeshStandardMaterial({ map: schildTex(), roughness: .7 }), holz]); tafel.position.y = 4.3; tafel.castShadow = true; schild.add(tafel);
+  schild.scale.setScalar(Math.max(.9, Math.min(2.2, RG / 14))); schild.position.set(0, sy, sz); S.add(schild);
+
+  // Patricks mit Namen: Sonnenblumen-Spirale, die Ersten in der Mitte, Neue außen
+  const tl = teile(lod), tm = teile(mini), sk = 1.15 / tl.h;
+  CAP = N + 5000;   // Platz für Neue, die live dazukommen
+  pos = new Float32Array(CAP * 3); mat16 = new Float32Array(CAP * 16); phase = new Float32Array(CAP); versteckt = new Uint8Array(CAP);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(sk, sk, sk), Y = new THREE.Vector3(0, 1, 0);
+  // Platz i hängt nur von i ab (Abstand .59·√i): Neue bekommen einen festen Platz außen, keiner rutscht
+  platz = i => { const r = .59 * Math.sqrt(i + .5), a = i * 2.399963; const x = Math.sin(a) * r, z = Math.cos(a) * r, y = hoehe(r);
+    pos.set([x, y, z], i * 3); q.setFromAxisAngle(Y, Math.atan2(x, z) + (rnd() - .5) * 1.1); m4.compose(v.set(x, y, z), q, sc); m4.toArray(mat16, i * 16); phase[i] = rnd(); };
+  for (let i = 0; i < N; i++) platz(i);
+  nah = satz(tl, NAH, true); fern = satz(tm, CAP, false);
+
+  // Like-Patricks am Strand (klein, ohne Namen)
+  const lm = satz(tm, LCAP, false), lmat = new Float32Array(LCAP * 16), lph = new Float32Array(LCAP), lsk = new THREE.Vector3(sk * .45, sk * .45, sk * .45);
+  for (let i = 0, n = 0; n < LCAP && i < LCAP * 4; i++) { const r = RG + .7 + rnd() * (RB - RG - 1.3), a = rnd() * Math.PI * 2, x = Math.sin(a) * r, z = Math.cos(a) * r;
+    if (z > 0 && Math.abs(x - 3.5) < 1.6 || Math.hypot(x + 4.5, z - RB - 2.5) < 2 || Math.hypot(x, z - sz) < 9) continue;
+    q.setFromAxisAngle(Y, a + (rnd() - .5) * 2); m4.compose(v.set(x, hoehe(r), z), q, lsk); m4.toArray(lmat, n * 16); lph[n] = rnd(); n++; lm.cnt = n; }
+  zeigeLikes = () => lm.setze(lmat, lph, Math.min(daten.likes, lm.cnt || 0)); zeigeLikes();
+
+  // Leuchtstrahl über dem gesuchten Patrick: von überall auf der Insel zu sehen
+  strahl = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, 60, 20, 1, true), new THREE.MeshBasicMaterial({ color: "#ffd23a", transparent: true, opacity: .38, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); strahl.visible = false; S.add(strahl);
+
+  // Goldener Patrick für den gesuchten Namen + leuchtender Ring
+  goldObj = gold; const tg = new THREE.Box3().setFromObject(gold); goldObj.scale.setScalar(1.7 / (tg.max.y - tg.min.y)); goldObj.traverse(o => { if (o.isMesh) o.castShadow = true; }); goldObj.visible = false; S.add(goldObj);
+  ringObj = new THREE.Mesh(new THREE.RingGeometry(.7, 1.05, 40), new THREE.MeshBasicMaterial({ color: "#ffd23a", transparent: true, opacity: .85, side: THREE.DoubleSide })); ringObj.rotation.x = -Math.PI / 2; ringObj.visible = false; S.add(ringObj);
+
+  // Licht und Schatten passend zur Inselgröße
+  const sb = RB + 6; Object.assign(sonne.shadow.camera, { left: -sb, right: sb, top: sb, bottom: -sb, near: 1, far: 260 }); sonne.shadow.camera.updateProjectionMatrix();
+  sonne.position.set(RB * 1.1, RB * 2, RB * .7);
+  C.position.set(0, Math.max(RB * 1.05, 20), Math.max(RB * 2.1, 38)); ctl.target.set(0, 1, 0);
+  thema(); neuListe(); ankunft(); verteilen(); bereit = true;
+  const h = location.hash.slice(1); if (/^p\d+$/.test(h)) waehle(+h.slice(1) - 1, true);
+}
+
+// ---------- Nah/Fern verteilen (nahe Patricks in schöner Qualität) ----------
+let nahListe = [];
+const tmpM = new Float32Array(NAH * 16), tmpP = new Float32Array(NAH), fM = () => fernM, fernM = { m: null, p: null };
+function verteilen() {
+  if (!N) return; const cx = C.position.x, cy = C.position.y, cz = C.position.z, d = new Float32Array(N), idx = [];
+  for (let i = 0; i < N; i++) { const dx = pos[i * 3] - cx, dy = pos[i * 3 + 1] - cy, dz = pos[i * 3 + 2] - cz; d[i] = dx * dx + dy * dy + dz * dz; if (d[i] < 2200 && !versteckt[i] && i !== wahl) idx.push(i); }
+  idx.sort((a, b) => d[a] - d[b]); nahListe = idx.slice(0, NAH); const istNah = new Uint8Array(N); nahListe.forEach(i => istNah[i] = 1);
+  nahListe.forEach((i, j) => { tmpM.set(mat16.subarray(i * 16, i * 16 + 16), j * 16); tmpP[j] = phase[i]; }); nah.setze(tmpM, tmpP, nahListe.length);
+  if (!fernM.m) { fernM.m = new Float32Array(CAP * 16); fernM.p = new Float32Array(CAP); }
+  let k = 0; for (let i = 0; i < N; i++) if (!istNah[i] && !versteckt[i] && i !== wahl) { fernM.m.set(mat16.subarray(i * 16, i * 16 + 16), k * 16); fernM.p[k] = phase[i]; k++; }
+  fern.setze(fernM.m, fernM.p, k);
+}
+setInterval(verteilen, 450);
+
+// ---------- Neue fliegen durch die Röhre ----------
+function ankunft(neu, start = 1500) {
+  if (!neu) { neu = []; for (let i = Math.max(0, N - 12); i < N; i++) neu.push(i); }
+  neu.forEach(i => versteckt[i] = 1);
+  const mund = new THREE.Vector3(roehre.position.x, 4.3, roehre.position.z);
+  neu.forEach((i, k) => setTimeout(() => {
+    const f = new THREE.Group(); nah.ms.forEach(im => { const m = new THREE.Mesh(im.geometry, im.material.clone()); f.add(m); }); f.scale.setScalar(new THREE.Vector3().setFromMatrixScale(new THREE.Matrix4().fromArray(mat16, i * 16)).x); S.add(f);
+    const ziel = new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), t0 = performance.now(), dauer = 1700;
+    const spitze = mund.clone().lerp(ziel, .5); spitze.y = Math.max(mund.y, ziel.y) + 9;
+    const flug = () => { const u = Math.min(1, (performance.now() - t0) / dauer), a = mund.clone().lerp(spitze, u), b = spitze.clone().lerp(ziel, u); f.position.copy(a.lerp(b, u)); f.rotation.y += .25; f.rotation.x = Math.sin(u * Math.PI) * .6;
+      if (u < 1) requestAnimationFrame(flug); else { S.remove(f); versteckt[i] = 0; verteilen(); } };
+    flug();
+  }, start + k * 650));
+}
+
+// ---------- Live: jede Minute nachsehen, ob neue Patricks da sind ----------
+function nachladen() {
+  if (!bereit || document.hidden) return;
+  fetch("daten.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(d => {
+    const alt = N, neuN = Math.min(d.namen.length, CAP); daten.likes = d.likes; daten.stand = d.stand;
+    for (let i = 0; i < Math.min(alt, d.namen.length); i++) daten.namen[i] = d.namen[i];
+    if (neuN > alt) { for (let i = alt; i < neuN; i++) { daten.namen[i] = d.namen[i]; platz(i); versteckt[i] = 1; }
+      N = neuN; const liste = []; for (let i = alt; i < neuN; i++) liste.push(i); ankunft(liste.slice(-25), 200);
+      liste.slice(0, -25).forEach(i => versteckt[i] = 0); neuListe(); melden(liste); verteilen(); }
+    zeigeLikes(); zahlenZeigen();
+  }).catch(() => {});
+}
+setInterval(nachladen, 60000); document.addEventListener("visibilitychange", nachladen);
+function melden(liste) {
+  const t = $("toast"); t.textContent = liste.length === 1 ? "@" + daten.namen[liste[0]][0] + " ist gerade auf der Insel gelandet!" : liste.length + " neue Patricks sind gerade gelandet!";
+  t.classList.add("an"); clearTimeout(t._z); t._z = setTimeout(() => t.classList.remove("an"), 5000);
+}
+
+// ---------- Suche, Auswahl, Karte ----------
+const such = $("such"), vor = $("vorschlag");
+such.addEventListener("input", () => {
+  const t = such.value.trim().replace(/^@/, "").toLowerCase(); vor.textContent = ""; if (!t || !N) { vor.style.display = "none"; return; }
+  const treffer = []; for (let i = 0; i < N && treffer.length < 8; i++) if (daten.namen[i][0].toLowerCase().startsWith(t)) treffer.push(i);
+  for (let i = 0; i < N && treffer.length < 8; i++) if (!treffer.includes(i) && daten.namen[i][0].toLowerCase().includes(t)) treffer.push(i);
+  if (!treffer.length) { const b = document.createElement("button"); b.disabled = true; b.textContent = "Noch nicht da. Folge oder kommentiere, dann landest du in 1 bis 2 Minuten!"; vor.append(b); }
+  treffer.forEach(i => { const b = document.createElement("button"); b.textContent = "@" + daten.namen[i][0]; b.onclick = () => { waehle(i); vor.style.display = "none"; such.blur(); }; vor.append(b); });
+  vor.style.display = "block";
+});
+such.addEventListener("keydown", e => { if (e.key === "Enter") { const b = vor.querySelector("button:not([disabled])"); if (b) b.click(); } if (e.key === "Escape") vor.style.display = "none"; });
+document.addEventListener("pointerdown", e => { if (!$("suche").contains(e.target)) vor.style.display = "none"; });
+
+let flugZiel = null;
+function waehle(i, sofort) {
+  if (i < 0 || i >= N) return; wahl = i; versteckt[i] = 0; verteilen(); ctl.autoRotate = false;
+  const p = new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+  goldObj.position.copy(p); goldObj.rotation.y = Math.atan2(p.x, p.z); goldObj.visible = true; ringObj.position.set(p.x, p.y + .04, p.z); ringObj.visible = true; strahl.position.set(p.x, p.y + 30, p.z); strahl.visible = true;
+  const raus = new THREE.Vector3(p.x, 0, p.z).normalize(); if (!isFinite(raus.x)) raus.set(0, 0, 1);
+  const kam = p.clone().addScaledVector(raus, 6.5).add(new THREE.Vector3(0, 3.6, 0));
+  flugZiel = { t0: performance.now(), dauer: sofort ? 1 : 1800, vonP: C.position.clone(), vonZ: ctl.target.clone(), nachP: kam, nachZ: p.clone().add(new THREE.Vector3(0, 1, 0)) };
+  const [n, typ, seit] = daten.namen[i];
+  $("k_name").textContent = "@" + n; $("k_nr").textContent = "Patrick Nr. " + fmt(i + 1) + " von " + fmt(N);
+  $("k_info").textContent = [typ.includes("f") ? "Follower" : "", typ.includes("k") ? "Kommentar" : ""].filter(Boolean).join(" + ") + (seit ? " · dabei seit " + seit : "");
+  $("karte").style.display = "block"; history.replaceState(null, "", "#p" + (i + 1));
+  if (handy) $("infobox").open = false;
+}
+$("k_zu").onclick = () => { $("karte").style.display = "none"; goldObj.visible = ringObj.visible = strahl.visible = false; wahl = -1; verteilen(); history.replaceState(null, "", location.pathname + location.search); };
+$("k_link").onclick = async () => { try { await navigator.clipboard.writeText(location.href); $("k_link").textContent = "Kopiert!"; } catch (e) { $("k_link").textContent = "Link: " + location.hash; } setTimeout(() => $("k_link").textContent = "Link kopieren", 2200); };
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (/^p\d+$/.test(h) && +h.slice(1) - 1 !== wahl) waehle(+h.slice(1) - 1); });
+
+// Antippen: nächster Patrick am Finger
+let unten = null;
+cv.addEventListener("pointerdown", e => unten = [e.clientX, e.clientY]);
+cv.addEventListener("pointerup", e => { if (!unten || Math.hypot(e.clientX - unten[0], e.clientY - unten[1]) > 6 || !N) return;
+  const v = new THREE.Vector3(), w = innerWidth, h = innerHeight; let best = -1, bd = 34 * 34, bz = 1e9;
+  for (let i = 0; i < N; i++) { v.set(pos[i * 3], pos[i * 3 + 1] + .6, pos[i * 3 + 2]).project(C); if (v.z > 1) continue; const dx = (v.x + 1) / 2 * w - e.clientX, dy = (1 - v.y) / 2 * h - e.clientY, dd = dx * dx + dy * dy;
+    if (dd < bd || (dd < 34 * 34 && v.z < bz - .002 && dd < bd * 2.5)) { if (dd < bd || v.z < bz) { best = i; bd = Math.min(bd, dd); bz = v.z; } } }
+  if (best >= 0) waehle(best); });
+
+// ---------- Namensschilder über den nahen Patricks ----------
+const LBN = handy ? 18 : 30, lbs = [];
+for (let i = 0; i < LBN + 1; i++) { const d = document.createElement("div"); d.className = "lb"; $("labels").append(d); lbs.push(d); }
+lbs[LBN].classList.add("gold");
+function schilder() {
+  const v = new THREE.Vector3(), w = innerWidth, h = innerHeight; let k = 0;
+  for (const i of nahListe) { if (k >= LBN) break; v.set(pos[i * 3], pos[i * 3 + 1] + 1.45, pos[i * 3 + 2]); const dist = v.distanceTo(C.position); if (dist > 26) break; v.project(C); if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) continue;
+    const d = lbs[k++]; d.textContent = "@" + daten.namen[i][0]; d.style.display = "block"; d.style.opacity = Math.min(1, (26 - dist) / 8); d.style.transform = `translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px) translate(-50%,-100%)`; }
+  for (; k < LBN; k++) lbs[k].style.display = "none";
+  const g = lbs[LBN];
+  if (wahl >= 0) { v.set(pos[wahl * 3], pos[wahl * 3 + 1] + 2.2, pos[wahl * 3 + 2]).project(C); if (v.z < 1) { g.textContent = "@" + daten.namen[wahl][0]; g.style.display = "block"; g.style.transform = `translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px) translate(-50%,-100%)`; } else g.style.display = "none"; }
+  else g.style.display = "none";
+}
+
+// ---------- Texte ----------
+function zahlenZeigen() {
+  const st = new Date(daten.stand).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const z = $("zahlen"); z.textContent = "";
+  const teil = (zahl, text) => { const b = document.createElement("b"); b.textContent = fmt(zahl); z.append(b, " " + text); };
+  teil(N, N === 1 ? "Patrick mit Namen · " : "Patricks mit Namen · "); teil(daten.likes, "Likes seit dem Start · Stand " + st);
+  $("leer").style.display = N ? "none" : "block";
+}
+function neuListe() {
+  const box = $("neu"); box.textContent = N ? "" : "Noch niemand. Sei der Erste!";
+  for (let i = N - 1; i >= Math.max(0, N - 12); i--) { const b = document.createElement("button"); b.textContent = "@" + daten.namen[i][0]; b.onclick = () => waehle(i); box.append(b); }
+}
+function schildTex() {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 270; const g = c.getContext("2d");
+  g.fillStyle = "#ff8a1f"; g.fillRect(0, 0, 1024, 270); g.strokeStyle = "#fff3"; g.lineWidth = 6; for (let y = 30; y < 270; y += 60) { g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y + 8); g.stroke(); }
+  g.font = "700 150px Fredoka, Arial Rounded MT Bold, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 16; g.strokeStyle = "#7a3a06"; g.strokeText("PATRICK ISLAND", 512, 142); g.fillStyle = "#fff"; g.fillText("PATRICK ISLAND", 512, 142);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ---------- Tag und Nacht nach Theme ----------
+function thema() {
+  const n = nacht();
+  himmelMat.uniforms.oben.value.set(n ? "#0a1838" : "#3fa9f5"); himmelMat.uniforms.unten.value.set(n ? "#24365e" : "#d9f3ff");
+  S.fog = new THREE.Fog(n ? "#1a2a4a" : "#cdeefa", 160, 520);
+  hemi.intensity = n ? .35 : .9; hemi.color.set(n ? "#7d95d6" : "#cdeeff"); sonne.intensity = n ? .7 : 2.6; sonne.color.set(n ? "#a9c2ff" : "#fff6e6");
+  if (S.userData.meer) S.userData.meer.uniforms.nacht.value = n ? 1 : 0; R.toneMappingExposure = n ? 1.25 : 1.05;
+}
+new MutationObserver(thema).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", thema);
+
+// ---------- Schleife ----------
+function groesse() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); C.aspect = w / h; C.fov = w < h ? 58 : 45; C.updateProjectionMatrix(); }
+addEventListener("resize", groesse); groesse(); thema();
+const uhr = new THREE.Clock();
+R.setAnimationLoop(() => {
+  U.uT.value = uhr.getElapsedTime();
+  if (flugZiel) { const u = Math.min(1, (performance.now() - flugZiel.t0) / flugZiel.dauer), e = u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+    C.position.lerpVectors(flugZiel.vonP, flugZiel.nachP, e); ctl.target.lerpVectors(flugZiel.vonZ, flugZiel.nachZ, e); if (u >= 1) flugZiel = null; }
+  if (goldObj && goldObj.visible) { goldObj.position.y = pos[wahl * 3 + 1] + Math.abs(Math.sin(U.uT.value * 3)) * .35; ringObj.material.opacity = .55 + .3 * Math.sin(U.uT.value * 4); }
+  ctl.update(); R.render(S, C); if (N) schilder();
+});
+}
+</script>
+</body>
+</html>

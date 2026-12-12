@@ -1,2 +1,5 @@
-# patrick-island
-Patrick Island: jeder neue Follower und Kommentierer von @blockwerkmc als Hase auf einer 3D-Insel
+# Patrick Island
+
+Jeder Follower und jeder Kommentierer von [@blockwerkmc](https://www.tiktok.com/@blockwerkmc) steht als Hase Patrick mit seinem Namen auf dieser 3D-Insel. Such deinen Namen und teile den Link zu deinem Patrick.
+
+Neue Patricks kommen automatisch nach ein bis zwei Minuten dazu.
