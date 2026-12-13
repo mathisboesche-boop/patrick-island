@@ -65,7 +65,7 @@ aside details:not([open]) summary::after{content:"▸"}
 </header>
 <aside><details id="infobox" open><summary>So kommst du auf die Insel</summary>
   <div class="inhalt">
-    <p>Die Insel hat neu angefangen und war am Start ganz leer. Jede neue Interaktion ist ein Patrick: <b>Folge <a href="https://www.tiktok.com/@blockwerkmc" target="_blank" rel="noopener">@blockwerkmc</a></b> auf TikTok oder <b>schreib einen Kommentar</b> unter ein Video. Dann landet ein Patrick mit deinem Namen auf der Insel. Jedes Like wird ein kleiner Like-Patrick am Strand.</p>
+    <p>Die Insel startet bei 0. Es zählen nur die <b>Patrick-Island-Videos</b> von <a href="https://www.tiktok.com/@blockwerkmc" target="_blank" rel="noopener">@blockwerkmc</a> (mit <b>#patrickisland</b>). <b>Schreib dort einen Kommentar</b>, dann landet ein Patrick mit deinem Namen auf der Insel. Jedes Like auf diese Videos wird ein kleiner Like-Patrick am Strand.</p>
     <p class="klein">Neue Patricks landen nach ein bis zwei Minuten von selbst und fliegen durch die grüne Röhre. Lass die Seite einfach offen.</p>
     <b>Neu auf der Insel</b>
     <div id="neu"></div>
@@ -77,7 +77,7 @@ aside details:not([open]) summary::after{content:"▸"}
   <div class="knopf"><button id="k_link">Link kopieren</button><button class="zu" id="k_zu">Schließen</button></div>
 </div>
 <div id="toast" role="status"></div>
-<div id="leer">Die Insel ist noch leer.<small>Folge @blockwerkmc oder kommentiere ein Video, dann landet dein Patrick als Erster hier.</small></div>
+<div id="leer">Die Insel ist noch leer.<small>Kommentiere ein Patrick-Island-Video von @blockwerkmc (#patrickisland), dann landet dein Patrick als Erster hier.</small></div>
 <div id="laden">Die Patricks schwimmen an…<small id="laden_pz">0 %</small></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -277,7 +277,7 @@ such.addEventListener("input", () => {
   const t = such.value.trim().replace(/^@/, "").toLowerCase(); vor.textContent = ""; if (!t || !N) { vor.style.display = "none"; return; }
   const treffer = []; for (let i = 0; i < N && treffer.length < 8; i++) if (daten.namen[i][0].toLowerCase().startsWith(t)) treffer.push(i);
   for (let i = 0; i < N && treffer.length < 8; i++) if (!treffer.includes(i) && daten.namen[i][0].toLowerCase().includes(t)) treffer.push(i);
-  if (!treffer.length) { const b = document.createElement("button"); b.disabled = true; b.textContent = "Noch nicht da. Folge oder kommentiere, dann landest du in 1 bis 2 Minuten!"; vor.append(b); }
+  if (!treffer.length) { const b = document.createElement("button"); b.disabled = true; b.textContent = "Noch nicht da. Kommentiere ein Patrick-Island-Video, dann landest du in 1 bis 2 Minuten!"; vor.append(b); }
   treffer.forEach(i => { const b = document.createElement("button"); b.textContent = "@" + daten.namen[i][0]; b.onclick = () => { waehle(i); vor.style.display = "none"; such.blur(); }; vor.append(b); });
   vor.style.display = "block";
 });
@@ -330,7 +330,7 @@ function zahlenZeigen() {
   const st = new Date(daten.stand).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const z = $("zahlen"); z.textContent = "";
   const teil = (zahl, text) => { const b = document.createElement("b"); b.textContent = fmt(zahl); z.append(b, " " + text); };
-  teil(N, N === 1 ? "Patrick mit Namen · " : "Patricks mit Namen · "); teil(daten.likes, "Likes seit dem Start · Stand " + st);
+  teil(N, N === 1 ? "Patrick mit Namen · " : "Patricks mit Namen · "); teil(daten.likes, "Likes auf Insel-Videos · Stand " + st);
   $("leer").style.display = N ? "none" : "block";
 }
 function neuListe() {
